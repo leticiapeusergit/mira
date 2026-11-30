@@ -19,6 +19,9 @@ function monthDays(current: number[], seed: number, monthIndex: number): number[
   return days.map((d) => Math.round(d * fit * 10) / 10);
 }
 
+/** Sum of a bar's stages, always with one decimal (28.5, 24.0…). */
+const totalDays = (days: number[]) => (Math.round(days.reduce((a, b) => a + b, 0) * 10) / 10).toFixed(1);
+
 const fmt = (d: number) => (Number.isInteger(d) ? `${d}` : d.toFixed(1));
 
 /**
@@ -37,37 +40,47 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
   const months = selected ? monthSlices(selected).map((m, i) => ({ ...m, days: monthDays(current, seed, i) })) : [];
 
   const bar = (days: number[], periodLabel: string, size: "lg" | "sm") => (
-    <div className={styles.track} data-size={size}>
-      {days.map((d, i) => {
-        const stage = stages[i];
-        if (!stage || d <= 0) return null;
-        return (
-          <Segment
-            key={stage.key}
-            stage={stage}
-            days={d}
-            prev={i > 0 ? days[i - 1] : undefined}
-            periodLabel={periodLabel}
-            dim={!!activeStage && activeStage !== stage.key}
-            focused={activeStage === stage.key}
-            onHover={setActiveStage}
-          />
-        );
-      })}
+    <div className={styles.barRow}>
+      <div className={styles.track} data-size={size}>
+        {days.map((d, i) => {
+          const stage = stages[i];
+          if (!stage || d <= 0) return null;
+          return (
+            <Segment
+              key={stage.key}
+              stage={stage}
+              days={d}
+              prev={i > 0 ? days[i - 1] : undefined}
+              periodLabel={periodLabel}
+              dim={!!activeStage && activeStage !== stage.key}
+              focused={activeStage === stage.key}
+              onHover={setActiveStage}
+            />
+          );
+        })}
+      </div>
+      {/* Total business days of the whole bar, at the end of the row. */}
+      <span className={styles.total} title={`${periodLabel}: ${totalDays(days)} business days in total`}>
+        {totalDays(days)}
+      </span>
     </div>
   );
 
   const axis = (top = false) => (
     <div className={styles.axis} data-top={top || undefined} aria-hidden>
-      {AXIS_TICKS.map((t) => (
-        <span
-          key={t}
-          style={{ left: `${(t / TIMELINE_MAX_DAYS) * 100}%` }}
-          data-edge={t === 0 ? "start" : t === TIMELINE_MAX_DAYS ? "end" : undefined}
-        >
-          {t} BD
-        </span>
-      ))}
+      <div className={styles.ticks}>
+        {AXIS_TICKS.map((t) => (
+          <span
+            key={t}
+            style={{ left: `${(t / TIMELINE_MAX_DAYS) * 100}%` }}
+            data-edge={t === 0 ? "start" : t === TIMELINE_MAX_DAYS ? "end" : undefined}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      {/* The unit is named once, centred under the numbers, instead of "BD" on every tick. */}
+      <span className={styles.axisTitle}>Business Days</span>
     </div>
   );
 
@@ -98,7 +111,8 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
             <span key={t} style={{ left: `${(t / TIMELINE_MAX_DAYS) * 100}%` }} />
           ))}
         </div>
-        {bar(current, selectedRange, "lg")}
+        {/* Collapsed: the whole period in one bar. Expanded: only the month-by-month breakdown. */}
+        {!open && bar(current, selectedRange, "lg")}
 
         {axis(true)}
 

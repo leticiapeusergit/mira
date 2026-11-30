@@ -49,6 +49,9 @@
 
 /* Fills the space between header and legend and centres the bar in it. */
 .chart {
+  /* Room at the end of every bar for its total; the axis and guides stop before it. */
+  --total-width: 30px;
+  --total-gap: 10px;
   position: relative;
   display: flex;
   flex: 1;
@@ -57,6 +60,27 @@
   gap: 6px;
   min-width: 0;
   padding: 20px;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: var(--total-gap);
+}
+
+.barRow > .track {
+  flex: 1;
+  min-width: 0;
+}
+
+.total {
+  flex: 0 0 var(--total-width);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gray-800);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .track {
@@ -107,27 +131,41 @@
 
 /* Tick labels sit exactly at their value; ends align to the track edges. */
 .axis {
-  position: relative;
-  height: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-right: calc(var(--total-width) + var(--total-gap));
+  padding-top: 4px;
+  border-top: 1px solid var(--gray-300);
   font-size: 10px;
   font-weight: 500;
   line-height: 1.2;
   color: var(--gray-500);
 }
 
-.axis > span {
+.ticks {
+  position: relative;
+  height: 12px;
+}
+
+.ticks > span {
   position: absolute;
   top: 0;
   transform: translateX(-50%);
   white-space: nowrap;
 }
 
-.axis > span[data-edge="start"] {
+.ticks > span[data-edge="start"] {
   transform: none;
 }
 
-.axis > span[data-edge="end"] {
+.ticks > span[data-edge="end"] {
   transform: translateX(-100%);
+}
+
+/* Same colour as the numbers, centred under them. */
+.axisTitle {
+  text-align: center;
 }
 
 /* Height animation via grid rows: 0fr → 1fr. */
@@ -168,7 +206,7 @@
 }
 
 .history[data-open] .rows {
-  padding-top: 14px;
+  padding-top: 0;
 }
 
 .row {
@@ -261,6 +299,11 @@
   padding-top: 2px;
 }
 
+/* Axis under the monthly bars: 6px of air above its line. */
+.rowsAxis .axis {
+  margin-top: 6px;
+}
+
 /* Expanded: the scale lives under the monthly bars, so the top one goes away. */
 .chart[data-open] .axis[data-top] {
   display: none;
@@ -270,8 +313,8 @@
 .grid {
   position: absolute;
   top: 20px;
-  right: 20px;
-  bottom: 34px;
+  right: calc(20px + var(--total-width) + var(--total-gap));
+  bottom: 53px;
   left: 20px;
   pointer-events: none;
   opacity: 0;
