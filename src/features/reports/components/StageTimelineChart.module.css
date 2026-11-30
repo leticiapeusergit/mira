@@ -49,9 +49,6 @@
 
 /* Fills the space between header and legend and centres the bar in it. */
 .chart {
-  /* Room at the end of every bar for its total; the axis and guides stop before it. */
-  --total-width: 30px;
-  --total-gap: 10px;
   position: relative;
   display: flex;
   flex: 1;
@@ -62,25 +59,30 @@
   padding: 20px;
 }
 
+/* The track spans the whole 0–30 scale; each bar's total sits above where its segments end. */
 .barRow {
-  display: flex;
-  align-items: center;
-  gap: var(--total-gap);
+  position: relative;
 }
 
-.barRow > .track {
-  flex: 1;
-  min-width: 0;
-}
-
+/*
+ * Right edge over the end of the bar: the stacked segments end 2px short of
+ * share × width because of the segment gaps.
+ */
 .total {
-  flex: 0 0 var(--total-width);
-  font-size: 12px;
-  font-weight: 800;
+  position: absolute;
+  right: calc((1 - var(--share, 1)) * 100% + 2px);
+  bottom: calc(100% + 4px);
+  font-size: 10px;
+  font-weight: 500;
   line-height: 1;
-  color: var(--gray-800);
+  color: var(--gray-600);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  white-space: nowrap;
+}
+
+/* Monthly rows: on the same line as the month title. */
+.total[data-size="sm"] {
+  bottom: calc(100% + 5.5px);
 }
 
 .track {
@@ -134,7 +136,6 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-right: calc(var(--total-width) + var(--total-gap));
   padding-top: 4px;
   border-top: 1px solid var(--gray-300);
   font-size: 10px;
@@ -313,7 +314,7 @@
 .grid {
   position: absolute;
   top: 20px;
-  right: calc(20px + var(--total-width) + var(--total-gap));
+  right: 20px;
   bottom: 53px;
   left: 20px;
   pointer-events: none;

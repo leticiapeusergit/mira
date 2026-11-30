@@ -19,8 +19,10 @@ function monthDays(current: number[], seed: number, monthIndex: number): number[
   return days.map((d) => Math.round(d * fit * 10) / 10);
 }
 
+const sumDays = (days: number[]) => days.reduce((a, b) => a + b, 0);
+
 /** Sum of a bar's stages, always with one decimal (28.5, 24.0…). */
-const totalDays = (days: number[]) => (Math.round(days.reduce((a, b) => a + b, 0) * 10) / 10).toFixed(1);
+const totalDays = (days: number[]) => (Math.round(sumDays(days) * 10) / 10).toFixed(1);
 
 const fmt = (d: number) => (Number.isInteger(d) ? `${d}` : d.toFixed(1));
 
@@ -59,8 +61,13 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
           );
         })}
       </div>
-      {/* Total business days of the whole bar, at the end of the row. */}
-      <span className={styles.total} title={`${periodLabel}: ${totalDays(days)} business days in total`}>
+      {/* Total business days: after the last segment of the main bar; top-right of each month's row. */}
+      <span
+        className={styles.total}
+        data-size={size}
+        style={{ ["--share" as string]: Math.min(sumDays(days) / TIMELINE_MAX_DAYS, 1) }}
+        title={`${periodLabel}: ${totalDays(days)} business days in total`}
+      >
         {totalDays(days)}
       </span>
     </div>
