@@ -1,7 +1,8 @@
+/* Real Time Data and Historical Performance, spaced like the sections inside the latter. */
 .page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 32px;
 }
 
 .section {
@@ -30,13 +31,6 @@
   font-weight: 500;
   line-height: 1.4;
   color: var(--gray-500);
-}
-
-.divider {
-  height: 2px;
-  margin: 10px 0;
-  border: 0;
-  background: var(--bluegray-100);
 }
 
 /* Process Efficiency, Performance and the recruiter group. */

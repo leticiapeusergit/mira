@@ -27,6 +27,8 @@ type LineChartProps = {
   restingIndex?: number;
   /** Print each point's value above it; replaces the hover marker and tooltip. */
   showValues?: boolean;
+  /** No surface, padding or rounded corners: the chart sits directly on whatever contains it. */
+  bare?: boolean;
   ariaLabel?: string;
 };
 
@@ -52,6 +54,7 @@ export function LineChart({
   targetTone = "neutral",
   restingIndex,
   showValues = false,
+  bare = false,
   ariaLabel,
 }: LineChartProps) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -81,7 +84,7 @@ export function LineChart({
   const markerPoint = markerIndex !== null ? data[markerIndex] : null;
 
   return (
-    <div className={styles.chart} data-size={size} role="img" aria-label={ariaLabel}>
+    <div className={styles.chart} data-size={size} data-bare={bare || undefined} role="img" aria-label={ariaLabel}>
       {/* The unit is named once above the axis instead of on every tick. */}
       <div className={styles.yAxis} aria-hidden>
         {unit && <span className={styles.unitLabel}>{UNIT_LABEL[unit] ?? unit}</span>}

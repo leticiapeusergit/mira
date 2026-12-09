@@ -72,3 +72,22 @@
 .vacancies > :last-child {
   flex: 0 0 222px;
 }
+
+/* Three alerts, one row. */
+.alerts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.alerts > :nth-child(2) {
+  --stagger: 1;
+}
+
+.alerts > :nth-child(3) {
+  --stagger: 2;
+}
+
+.alerts > :nth-child(4) {
+  --stagger: 3;
+}

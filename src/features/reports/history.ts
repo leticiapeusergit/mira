@@ -1,5 +1,5 @@
 import type { ChartPoint } from "@/components/ui/LineChart";
-import { windowLabel, windowRange, type PeriodWindow } from "./period";
+import { HISTORY_LENGTH, windowLabel, windowRange, type PeriodWindow } from "./period";
 
 /**
  * What a metric needs for a period-over-period history:
@@ -15,6 +15,8 @@ export type HistorySpec = {
   /** Clamp for generated older periods (e.g. 0–100 for percentages). */
   min?: number;
   max?: number;
+  /** Decimals kept in generated values (default 0 = whole numbers). */
+  decimals?: number;
 };
 
 export type TrendInfo = { direction: "up" | "down"; text: string };
@@ -25,7 +27,8 @@ export type TrendInfo = { direction: "up" | "down"; text: string };
  * Older periods are mock values until the reporting API exists.
  */
 export function periodSeries(windows: PeriodWindow[], spec: HistorySpec): ChartPoint[] {
-  const { current, previous, seed, min = 0, max = Number.POSITIVE_INFINITY } = spec;
+  const { current, previous, seed, min = 0, max = Number.POSITIVE_INFINITY, decimals = 0 } = spec;
+  const f = 10 ** decimals;
   const n = windows.length;
   const days = windows[0]?.days ?? 90;
   const amplitude = Math.max(1, Math.abs(current - previous) * 1.5, Math.abs(current) * 0.08);
@@ -36,9 +39,33 @@ export function periodSeries(windows: PeriodWindow[], spec: HistorySpec): ChartP
     else if (i === n - 2) value = previous;
     else {
       const wave = Math.sin(seed * 1.7 + i * 2.3 + days * 0.13) + Math.sin(seed * 0.9 + i * 1.1) * 0.5;
-      value = Math.round(Math.min(max, Math.max(min, previous + wave * amplitude)));
+      value = Math.round(Math.min(max, Math.max(min, previous + wave * amplitude)) * f) / f;
     }
     return { label: windowLabel(w), detail: windowRange(w), value };
+  });
+}
+
+const shortMonth = new Intl.DateTimeFormat("en-US", { month: "short" });
+const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+
+/**
+ * History of a live counter: one point per calendar month, the last `count` months ending with the current one.
+ * It doesn't follow the period filter. The last point is `current`, the one before `previous`;
+ * older months are mock values until the reporting API exists.
+ */
+export function monthlyHistory(spec: HistorySpec, count = HISTORY_LENGTH, today = new Date()): ChartPoint[] {
+  const { current, previous, seed, min = 0, max = Number.POSITIVE_INFINITY } = spec;
+  const amplitude = Math.max(1, Math.abs(current - previous) * 1.5, Math.abs(current) * 0.08);
+  return Array.from({ length: count }, (_, i) => {
+    const month = new Date(today.getFullYear(), today.getMonth() - (count - 1 - i), 1);
+    let value: number;
+    if (i === count - 1) value = current;
+    else if (i === count - 2) value = previous;
+    else {
+      const wave = Math.sin(seed * 1.7 + i * 2.3) + Math.sin(seed * 0.9 + i * 1.1) * 0.5;
+      value = Math.round(Math.min(max, Math.max(min, previous + wave * amplitude)));
+    }
+    return { label: shortMonth.format(month), detail: monthYear.format(month), value };
   });
 }
 

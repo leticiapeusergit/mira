@@ -17,14 +17,16 @@ import styles from "./TeamPerformanceSection.module.css";
  * (highlights it, dims the rest, scrolls it into view). Click again or press Esc to clear.
  */
 export function TeamPerformanceSection() {
-  const [focused, setFocused] = useState<KpiKey | null>(null);
+  // Several alerts can point at the same KPI, so the selection is tracked per alert.
+  const [activeAlert, setActiveAlert] = useState<string | null>(null);
+  const focused: KpiKey | null = ALERTS.find((a) => a.title === activeAlert)?.kpi ?? null;
   const { windows } = useReportsPeriod();
   const slots = useRef(new Map<KpiKey, HTMLDivElement>());
 
   useEffect(() => {
     if (!focused) return;
     slots.current.get(focused)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFocused(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setActiveAlert(null);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [focused]);
@@ -35,15 +37,15 @@ export function TeamPerformanceSection() {
         Performance
       </h2>
 
-      <div className={page.row}>
+      <div className={styles.alerts}>
         {ALERTS.map((alert) => (
           <AlertCard
             key={alert.title}
             tone={alert.tone}
             title={alert.title}
             detail={alert.detail}
-            active={focused === alert.kpi}
-            onSelect={() => setFocused((current) => (current === alert.kpi ? null : alert.kpi))}
+            active={activeAlert === alert.title}
+            onSelect={() => setActiveAlert((current) => (current === alert.title ? null : alert.title))}
           />
         ))}
       </div>

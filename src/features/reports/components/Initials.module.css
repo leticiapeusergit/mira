@@ -1,0 +1,22 @@
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--purple-100);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--purple-800);
+}
+
+.badge[data-size="lg"] {
+  width: 44px;
+  height: 44px;
+  background: var(--purple-600);
+  font-size: 15px;
+  color: var(--white);
+}

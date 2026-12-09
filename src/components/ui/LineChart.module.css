@@ -8,6 +8,16 @@
   background: var(--purple-25);
 }
 
+.chart[data-bare] {
+  padding: 0;
+  background: transparent;
+}
+
+.chart[data-bare] .plot {
+  border-radius: 0;
+  background: transparent;
+}
+
 .chart[data-size="sm"] {
   --tick-size: 9px;
   --plot-height: 56px;

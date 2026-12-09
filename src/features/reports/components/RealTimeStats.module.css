@@ -13,27 +13,27 @@
   gap: 8px;
   min-width: 0;
   padding: 20px;
+  overflow: hidden;
   border-radius: var(--round-harder);
   background: var(--purple-100);
   animation: soft-in var(--duration-enter) var(--ease-out) backwards;
   animation-delay: calc(var(--stagger, 0) * 60ms);
 }
 
+/* Title (two lines) on the left, the number on the right. */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .label {
   font-size: 14px;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.2;
   color: var(--gray-800);
-}
-
-.valueBox {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 56px;
-  padding: 8px 4px;
-  border-radius: var(--round-hard);
-  background: var(--purple-25);
+  white-space: pre-line;
 }
 
 .value {
@@ -42,4 +42,11 @@
   line-height: 1;
   color: var(--purple-600);
   font-variant-numeric: tabular-nums;
+}
+
+/* Monthly history: a slightly darker band running edge to edge along the bottom of the card. */
+.history {
+  margin: 12px -20px -20px;
+  padding: 26px 20px 20px;
+  background: color-mix(in srgb, var(--purple-100), var(--purple-200) 50%);
 }

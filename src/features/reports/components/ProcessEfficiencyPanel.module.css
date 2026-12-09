@@ -4,8 +4,8 @@
   gap: 16px;
   padding: 24px;
   border-radius: 16px;
-  /* 30% background only, so the white cards inside stay fully opaque. */
-  background: color-mix(in srgb, var(--purple-200) 30%, transparent);
+  /* Same lilac as the Real Time Data cards. */
+  background: var(--purple-100);
   animation: soft-in var(--duration-enter) var(--ease-out) backwards;
 }
 

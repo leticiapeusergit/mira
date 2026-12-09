@@ -25,3 +25,9 @@
   background: var(--teal-50);
   color: var(--teal-700);
 }
+
+.tag[data-tone="warning"] {
+  background: var(--warning-50);
+  color: var(--warning-700);
+  font-weight: 700;
+}

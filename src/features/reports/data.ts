@@ -8,11 +8,12 @@ import type { HistorySpec } from "./history";
 
 /* ---------- Real time data ---------- */
 
-export const REAL_TIME_STATS = [
-  { label: "Open Vacancies", value: 67 },
-  { label: "Open Positions", value: 67 },
-  { label: "Active Clients", value: 1432 },
-  { label: "Open Job Applications", value: 234 },
+/** Live counters; `history` feeds the small monthly chart under each one. */
+export const REAL_TIME_STATS: { label: string; value: number; history: HistorySpec }[] = [
+  { label: "Open Vacancies", value: 67, history: { current: 67, previous: 64, seed: 71, min: 50, max: 80 } },
+  { label: "Open Positions", value: 67, history: { current: 67, previous: 70, seed: 72, min: 55, max: 85 } },
+  { label: "Active Clients", value: 1432, history: { current: 1432, previous: 1398, seed: 73, min: 1250, max: 1500 } },
+  { label: "Open Job Applications", value: 234, history: { current: 234, previous: 251, seed: 74, min: 180, max: 300 } },
 ];
 
 /* ---------- Process efficiency ---------- */
@@ -105,16 +106,11 @@ export const MEDIAN_VACANCY_AGE: HistorySpec = { current: 23, previous: 25, seed
 export type KpiKey = "presented-hired" | "time-to-first-presentation" | "presentation-accuracy" | "technical-pass-rate";
 
 /** Each alert points at the KPI it's about; clicking it focuses that KPI card. */
-export type Alert = { tone: "error" | "warning"; title: string; detail: string; kpi: KpiKey };
+export type Alert = { tone: "error" | "warning" | "success"; title: string; detail: string; kpi: KpiKey };
 
 export const ALERTS: Alert[] = [
   { tone: "error", title: "Technical pass rate declining", detail: "68% vs. 75% target · Down 2 pp", kpi: "technical-pass-rate" },
-  {
-    tone: "error",
-    title: "Presentation accuracy below target",
-    detail: "82% vs. 95% target · No recruiters on target",
-    kpi: "presentation-accuracy",
-  },
+  { tone: "success", title: "Presentation accuracy on target", detail: "96% vs. 95% target", kpi: "presentation-accuracy" },
   { tone: "warning", title: "2 recruiters are slow to present", detail: "16–18 days vs. 14-day target", kpi: "time-to-first-presentation" },
 ];
 
@@ -137,15 +133,16 @@ export type Kpi = {
 
 export const KPIS: Kpi[] = [
   {
-    id: "presented-hired",
-    title: "Presented\n→ Hired",
-    target: "Target: 85%",
+    id: "technical-pass-rate",
+    title: "Technical\nPass Rate",
+    target: "Target: 95%",
     unit: "%",
     unitPlacement: "inline",
     tone: "error",
-    trend: { direction: "up", text: "+2% than prev period" },
-    history: { current: 22, previous: 20, seed: 1, min: 0, max: 100 },
-    targetValue: 85,
+    // Matches the alert: "Down 2 pp".
+    trend: { direction: "down", text: "-2 pts vs previous period" },
+    history: { current: 68, previous: 70, seed: 4, min: 0, max: 100 },
+    targetValue: 95,
     axis: "percent",
   },
   {
@@ -166,23 +163,22 @@ export const KPIS: Kpi[] = [
     target: "Target: 95%",
     unit: "%",
     unitPlacement: "inline",
-    tone: "error",
+    tone: "success",
     trend: { direction: "up", text: "+2 pts vs previous period" },
-    history: { current: 82, previous: 80, seed: 3, min: 0, max: 100 },
+    history: { current: 96, previous: 94, seed: 3, min: 0, max: 100 },
     targetValue: 95,
     axis: "percent",
   },
   {
-    id: "technical-pass-rate",
-    title: "Technical\nPass Rate",
-    target: "Target: 95%",
+    id: "presented-hired",
+    title: "Presented\n→ Hired",
+    target: "Target: 85%",
     unit: "%",
     unitPlacement: "inline",
     tone: "error",
-    // Matches the alert: "Down 2 pp".
-    trend: { direction: "down", text: "-2 pts vs previous period" },
-    history: { current: 68, previous: 70, seed: 4, min: 0, max: 100 },
-    targetValue: 95,
+    trend: { direction: "up", text: "+2% than prev period" },
+    history: { current: 22, previous: 20, seed: 1, min: 0, max: 100 },
+    targetValue: 85,
     axis: "percent",
   },
 ];

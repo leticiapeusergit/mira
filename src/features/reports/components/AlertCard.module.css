@@ -1,27 +1,50 @@
+/*
+ * Alert: tinted by its tone with a thin border all around and an icon in a rounded chip.
+ * Hover and selected only strengthen the border (no movement, no shadow).
+ */
 .alert {
+  --surface: var(--error-50);
+  --edge: var(--error-100);
+  --edge-strong: var(--error-200);
+  --accent: var(--error-500);
+  --chip: var(--error-100);
   position: relative;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 20px;
   width: 100%;
   padding: 20px;
+  border: 1px solid var(--edge);
   border-radius: var(--round-harder);
-  background: var(--white);
+  background: var(--surface);
   text-align: left;
-  outline: 1px solid transparent;
-  outline-offset: -1px;
-  transition: outline-color var(--duration-base) var(--ease-out);
+  transition: border-color var(--duration-base) var(--ease-out);
   animation: soft-in var(--duration-enter) var(--ease-out) backwards;
   animation-delay: calc(var(--stagger, 0) * 60ms);
 }
 
-/* Hover and selected: gray border only — no movement, no shadow. */
+.alert[data-tone="warning"] {
+  --surface: var(--warning-50);
+  --edge: var(--warning-100);
+  --edge-strong: var(--warning-200);
+  --accent: var(--warning-500);
+  --chip: var(--warning-100);
+}
+
+.alert[data-tone="success"] {
+  --surface: var(--teal-50);
+  --edge: var(--teal-100);
+  --edge-strong: var(--teal-300);
+  --accent: var(--teal-600);
+  --chip: var(--teal-100);
+}
+
 .alert:hover {
-  outline-color: var(--ring-hover-color);
+  border-color: var(--edge-strong);
 }
 
 .alert[aria-pressed="true"] {
-  outline-color: var(--ring-selected-color);
+  border-color: var(--accent);
 }
 
 .alert:focus-visible {
@@ -29,17 +52,15 @@
   outline-offset: 2px;
 }
 
-.icon {
+.chip {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  padding: 8px;
-  border-radius: 12px;
-  background: var(--error-50);
-}
-
-.icon[data-tone="warning"] {
-  background: var(--warning-50);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--round-hard);
+  background: var(--chip);
 }
 
 .text {

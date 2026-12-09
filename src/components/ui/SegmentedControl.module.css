@@ -1,0 +1,35 @@
+.control {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--purple-200);
+  border-radius: var(--round-hard);
+  background: var(--white);
+}
+
+.option {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--gray-800);
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
+}
+
+.option:hover {
+  background: var(--purple-50);
+}
+
+.option[aria-pressed="true"] {
+  background: var(--purple-50);
+  color: var(--purple-600);
+  font-weight: 800;
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--purple-500);
+  outline-offset: 1px;
+}

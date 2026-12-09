@@ -43,7 +43,12 @@ export function HiringFunnel() {
             {FUNNEL.map((stage, i) => {
               const value = stage.history.current;
               const prev = FUNNEL[i - 1];
-              const pct = prev ? ` (${Math.round((value / prev.history.current) * 100)}%)` : "";
+              // Share of the previous funnel stage that made it to this one.
+              const conversion = prev ? (
+                <>
+                  <strong>{Math.round((value / prev.history.current) * 100)}%</strong> conversion from previous stage
+                </>
+              ) : undefined;
               const name = stage.label.replace("\n", " ");
               const series = periodSeries(windows, stage.history);
               return (
@@ -54,7 +59,8 @@ export function HiringFunnel() {
                     content={
                       <HistoryCard
                         label={`${name}:`}
-                        value={`${value}${pct}`}
+                        value={`${value}`}
+                        note={conversion}
                         trend={trendFromSeries(series, { mode: "percent" })}
                         series={series}
                         axis={countAxis(series.map((p) => p.value))}

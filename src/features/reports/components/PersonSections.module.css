@@ -1,0 +1,433 @@
+/* ---------- Performance vs. Team ---------- */
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare th,
+.compare td {
+  padding: 12px 8px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.compare thead th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gray-600);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.compare th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.compare th:last-child,
+.compare td:last-child {
+  padding-right: 0;
+  text-align: left;
+}
+
+.compare tbody tr {
+  border-bottom: 1px solid var(--divider);
+  animation: soft-in var(--duration-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.compare tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.compare tbody th {
+  display: table-cell;
+  font-weight: 400;
+}
+
+.compare tbody th strong,
+.compare tbody th small {
+  display: block;
+}
+
+.compare tbody th strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+.compare tbody th small {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--gray-500);
+}
+
+.hover {
+  display: inline-flex;
+}
+
+.value {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+.value strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+.value small {
+  font-size: 11px;
+  color: var(--gray-500);
+}
+
+.target {
+  color: var(--gray-600);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+/* Words first; colour only as a hint. */
+.pill {
+  padding: 2px 8px;
+  border: 1px solid var(--gray-200);
+  border-radius: 999px;
+  background: var(--gray-25);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--gray-600);
+  white-space: nowrap;
+}
+
+.pill[data-tone="good"] {
+  border-color: var(--teal-100);
+  background: var(--teal-50);
+  color: var(--teal-800);
+}
+
+.pill[data-tone="warn"] {
+  border-color: var(--warning-200);
+  background: var(--warning-50);
+  color: var(--warning-700);
+}
+
+.pill[data-tone="bad"] {
+  border-color: var(--error-100);
+  background: var(--error-25);
+  color: var(--error-700);
+}
+
+.trend {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-500);
+  white-space: nowrap;
+}
+
+.trend[data-trend="improving"] {
+  color: var(--teal-800);
+}
+
+/* ---------- Internal process by stage ---------- */
+
+.stages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-left: 64px;
+  padding-top: 12px;
+}
+
+.grid {
+  position: absolute;
+  inset: 0 0 38px;
+  pointer-events: none;
+}
+
+.grid > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--gray-200);
+  transform: translateX(-0.5px);
+}
+
+.stageRow {
+  position: relative;
+}
+
+.stageName {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gray-800);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  transform-origin: left;
+  animation: grow-right 800ms var(--ease-out) backwards;
+  animation-delay: calc(150ms + var(--r, 0) * 80ms);
+}
+
+@keyframes grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.segment {
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.segmentFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--round-soft);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.segment:hover .segmentFill {
+  transform: scaleY(1.15);
+}
+
+/* Total business days, right-aligned over the end of the stacked segments. */
+.total {
+  position: absolute;
+  right: calc((1 - var(--share, 1)) * 100% + 2px);
+  bottom: calc(100% + 4px);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gray-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.axis {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--gray-300);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--gray-500);
+}
+
+.ticks {
+  position: relative;
+  height: 12px;
+}
+
+.ticks > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.ticks > span[data-edge="start"] {
+  transform: none;
+}
+
+.ticks > span[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+.axisTitle {
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  color: var(--gray-600);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--gray-600);
+}
+
+.caption strong {
+  font-weight: 700;
+  color: var(--gray-800);
+}
+
+/* Black tooltip, like the other charts. */
+.tooltip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--round-soft);
+  background: #000;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--white);
+  white-space: nowrap;
+  box-shadow: var(--shadow-lighter);
+}
+
+.tooltip[data-stack] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.tooltip strong {
+  font-weight: 800;
+}
+
+.tipHead {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tipMuted {
+  color: var(--gray-300);
+}
+
+.tooltip .swatch {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Hiring funnel ---------- */
+
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.funnelHead {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.funnelBars {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  padding-top: 20px;
+}
+
+.funnelCol {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  animation: soft-in var(--duration-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.funnelHover {
+  display: flex;
+  align-items: flex-end;
+  height: 132px;
+}
+
+.funnelBar {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: var(--round-soft);
+  transform-origin: bottom;
+  transition: filter var(--duration-fast) var(--ease-out);
+  animation: grow-up 700ms var(--ease-out) backwards;
+  animation-delay: calc(200ms + var(--i, 0) * 60ms);
+}
+
+.funnelBar[data-muted] {
+  opacity: 0.4;
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.funnelHover:hover .funnelBar {
+  filter: brightness(0.95) saturate(1.1);
+}
+
+.funnelValue {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gray-800);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
+.funnelLabel {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--gray-600);
+  text-align: center;
+}
+
+.funnelConv {
+  align-self: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gray-50);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-500);
+}

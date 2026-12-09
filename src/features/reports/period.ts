@@ -53,6 +53,20 @@ export function windowLabel(w: PeriodWindow): string {
 
 export const windowRange = (w: PeriodWindow) => formatRange(w.start, w.end);
 
+/**
+ * One 30-day block per "month" of the window, oldest first, the last one ending on the window's end:
+ * 30 days = 1, 90 days = 3, a year = 12. The first block is clipped to the window's start.
+ */
+export function monthBlocks(w: PeriodWindow): { start: Date; end: Date }[] {
+  const days = Math.round((startOfDay(w.end).getTime() - startOfDay(w.start).getTime()) / 86_400_000) + 1;
+  const count = Math.max(1, Math.round(days / 30));
+  return Array.from({ length: count }, (_, i) => {
+    const end = addDays(startOfDay(w.end), -30 * (count - 1 - i));
+    const start = addDays(end, -29);
+    return { start: start < w.start ? startOfDay(w.start) : start, end };
+  });
+}
+
 const monthName = new Intl.DateTimeFormat("en-US", { month: "long" });
 
 /**

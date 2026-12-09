@@ -36,12 +36,17 @@
   --error-25: #fff5f6;
   --error-50: #fff1f3;
   --error-100: #ffe4e8;
+  --error-200: #fecdd6;
   --error-500: #f63d68;
   --error-600: #e31b54;
+  --error-700: #c01048;
 
   /* Warning */
   --warning-50: #fffaeb;
+  --warning-100: #fef0c7;
+  --warning-200: #fedf89;
   --warning-500: #f79009;
+  --warning-700: #b54708;
 
   /* Gray */
   --gray-25: #fdfdfd;
