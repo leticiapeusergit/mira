@@ -4,17 +4,20 @@ import { useEffect, useId, useRef, useState } from "react";
 import { METRICS, type MetricKey } from "../scorecard";
 import styles from "./ColumnsMenu.module.css";
 
-type ColumnsMenuProps = {
+type ColumnsMenuProps<K extends string = MetricKey> = {
   /** Metrics that are always shown (listed, but locked). */
-  fixed: MetricKey[];
+  fixed: K[];
   /** Metrics that can be switched on or off. */
-  optional: MetricKey[];
-  selected: MetricKey[];
-  onChange: (next: MetricKey[]) => void;
+  optional: K[];
+  selected: K[];
+  onChange: (next: K[]) => void;
+  /** Column name for a key; defaults to the Recruiters & Sourcers metric names. */
+  labelOf?: (key: K) => string;
 };
 
 /** "Columns" button with a checklist: the default KPIs stay, the secondary ones are opt-in. */
-export function ColumnsMenu({ fixed, optional, selected, onChange }: ColumnsMenuProps) {
+export function ColumnsMenu<K extends string = MetricKey>({ fixed, optional, selected, onChange, labelOf }: ColumnsMenuProps<K>) {
+  const label = labelOf ?? ((key: K) => METRICS[key as unknown as MetricKey].column);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -31,7 +34,7 @@ export function ColumnsMenu({ fixed, optional, selected, onChange }: ColumnsMenu
     };
   }, [open]);
 
-  const toggle = (key: MetricKey) =>
+  const toggle = (key: K) =>
     onChange(selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key]);
 
   return (
@@ -57,7 +60,7 @@ export function ColumnsMenu({ fixed, optional, selected, onChange }: ColumnsMenu
               <li key={key}>
                 <label className={styles.option} data-locked>
                   <input type="checkbox" checked disabled />
-                  {METRICS[key].column}
+                  {label(key)}
                 </label>
               </li>
             ))}
@@ -70,7 +73,7 @@ export function ColumnsMenu({ fixed, optional, selected, onChange }: ColumnsMenu
                   <li key={key}>
                     <label className={styles.option}>
                       <input type="checkbox" checked={selected.includes(key)} onChange={() => toggle(key)} />
-                      {METRICS[key].column}
+                      {label(key)}
                     </label>
                   </li>
                 ))}

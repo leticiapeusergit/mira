@@ -65,6 +65,11 @@
   color: var(--teal-700);
 }
 
+.badge[data-tone="neutral"] {
+  background: var(--purple-50);
+  color: var(--purple-700);
+}
+
 .badge[data-unit="below"] {
   flex-direction: column;
 }

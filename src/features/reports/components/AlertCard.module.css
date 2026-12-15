@@ -39,6 +39,14 @@
   --chip: var(--teal-100);
 }
 
+.alert[data-tone="neutral"] {
+  --surface: var(--white);
+  --edge: var(--gray-200);
+  --edge-strong: var(--gray-300);
+  --accent: var(--purple-500);
+  --chip: var(--purple-50);
+}
+
 .alert:hover {
   border-color: var(--edge-strong);
 }
@@ -103,4 +111,12 @@
 .alert[aria-pressed="true"] .clear {
   opacity: 1;
   transform: none;
+}
+
+/* Different reporting period or cohort than the rest of the page. */
+.note {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--gray-500);
 }

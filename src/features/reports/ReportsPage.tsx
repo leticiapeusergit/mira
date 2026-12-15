@@ -1,6 +1,7 @@
 import { TeamPerformanceSection } from "./components/TeamPerformanceSection";
 import { RecruiterPerformance } from "./components/RecruiterPerformance";
 import { RecruitersSourcers } from "./components/RecruitersSourcers";
+import { ClientsTab } from "./components/ClientsTab";
 import { ReportsTabs } from "./components/ReportsTabs";
 import { ProcessEfficiencyPanel } from "./components/ProcessEfficiencyPanel";
 import { RealTimeStats } from "./components/RealTimeStats";
@@ -45,6 +46,7 @@ export function ReportsPage() {
             </div>
           ),
           "recruiters-sourcers": <RecruitersSourcers />,
+          clients: <ClientsTab />,
         }}
       />
     </ReportsPeriodProvider>

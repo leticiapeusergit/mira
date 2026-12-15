@@ -1,0 +1,14 @@
+.logo {
+  display: block;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.logo[data-size="lg"] {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
