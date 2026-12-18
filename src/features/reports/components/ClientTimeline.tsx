@@ -11,10 +11,10 @@ import styles from "./ClientsTab.module.css";
 
 const DEFAULT_COUNT = 6;
 
-type Props = { clients: Client[]; all: Client[]; onSelect: (id: string) => void };
+type Props = { clients: Client[]; all: Client[]; loading?: boolean; onSelect: (id: string) => void };
 
 /** Section 3: median days from presentation to each interview round, one bar per client. */
-export const ClientTimeline = forwardRef<HTMLElement, Props>(function ClientTimeline({ clients, all, onSelect }, ref) {
+export const ClientTimeline = forwardRef<HTMLElement, Props>(function ClientTimeline({ clients, all, loading = false, onSelect }, ref) {
   const [sort, setSort] = useState<TimelineSort>("duration");
   const [showAll, setShowAll] = useState(false);
   const sorted = sortForTimeline(clients, sort);
@@ -37,7 +37,16 @@ export const ClientTimeline = forwardRef<HTMLElement, Props>(function ClientTime
           <Legend items={legendItems} />
         </div>
 
-        {shown.length ? (
+        {loading ? (
+          <div className={styles.skeleton} role="status" aria-label="Loading interview timeline">
+            {Array.from({ length: Math.max(shown.length, 1) }, (_, i) => (
+              <div key={i} className={styles.skeletonRow}>
+                <span className={styles.skeletonName} />
+                <span className={styles.skeletonBar} style={{ width: `${88 - ((i * 13) % 40)}%` }} />
+              </div>
+            ))}
+          </div>
+        ) : shown.length ? (
           <TimelineBars legend={false} rows={shown.map(rowOf)} firstBenchmark={firstInterviewBenchmark(all)} onSelect={onSelect} />
         ) : (
           <p className={styles.empty}>No clients match the selected filters.</p>

@@ -21,6 +21,7 @@ import { Scorecard, type Row, type Sort, type SortKey, type StatusFilter } from 
 import { PeriodPicker } from "@/components/ui/PeriodPicker";
 import { PERIOD_PRESETS } from "../period";
 import { useReportsPeriod } from "../ReportsPeriodContext";
+import { useFilterFlash } from "../useFilterFlash";
 import styles from "./RecruitersSourcers.module.css";
 
 const GROUP_OPTIONS = [
@@ -123,6 +124,9 @@ export function RecruitersSourcers() {
     setPage(0);
   };
 
+  // Any filter (role, search, status, KPI, shortcut card or period) shows the table skeleton for a second. Sorting and paging do not.
+  const loading = useFilterFlash(JSON.stringify([group, query, status, kpiBelow, card, period]));
+
   const selected = all.find((r) => r.person.id === selectedId)?.person ?? null;
 
   return (
@@ -148,6 +152,7 @@ export function RecruitersSourcers() {
       <InsightCards insights={insights} active={card} onToggle={onInsight} />
 
       <Scorecard
+        loading={loading}
         group={group}
         rows={rows}
         team={team}

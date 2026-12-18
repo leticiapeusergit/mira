@@ -23,7 +23,12 @@ export function ClientInsights({ clients, active, onToggle }: Props) {
       </h2>
       <div className={styles.insights}>
         {insights.map((insight, i) => (
-          <div key={insight.key} style={{ ["--stagger" as string]: i }} className={styles.insightSlot}>
+          <div
+            key={insight.key}
+            style={{ ["--stagger" as string]: i }}
+            className={styles.insightSlot}
+            data-state={active ? (active === insight.key ? "focused" : "dimmed") : undefined}
+          >
             <AlertCard
               tone={insight.tone}
               title={insight.title}

@@ -1,3 +1,9 @@
+/* Wrapper holds the card button and the clear button side by side. */
+.root {
+  position: relative;
+  display: grid;
+}
+
 /*
  * Alert: tinted by its tone with a thin border all around and an icon in a rounded chip.
  * Hover and selected only strengthen the border (no movement, no shadow).
@@ -8,7 +14,6 @@
   --edge-strong: var(--error-200);
   --accent: var(--error-500);
   --chip: var(--error-100);
-  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -18,7 +23,9 @@
   border-radius: var(--round-harder);
   background: var(--surface);
   text-align: left;
-  transition: border-color var(--duration-base) var(--ease-out);
+  transition:
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
   animation: soft-in var(--duration-enter) var(--ease-out) backwards;
   animation-delay: calc(var(--stagger, 0) * 60ms);
 }
@@ -51,8 +58,10 @@
   border-color: var(--edge-strong);
 }
 
+/* Selected: border in the card's own colour (purple when it has none) plus a soft glow of the same colour. */
 .alert[aria-pressed="true"] {
   border-color: var(--accent);
+  box-shadow: 0 0 1px 5px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .alert:focus-visible {
@@ -92,25 +101,48 @@
   color: var(--gray-500);
 }
 
-/* "Clear" hint fades in only on the active alert; pinned to the corner so text never reflows. */
+/* Ghost button, small: transparent, 24px square, soft grey fill on hover. Pinned to the corner so text never reflows. */
 .clear {
   position: absolute;
-  top: 4px;
+  top: 8px;
   right: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   font-size: 16px;
   font-weight: 500;
   line-height: 1;
   color: var(--gray-500);
+  cursor: pointer;
   opacity: 0;
-  transform: translateX(-4px);
+  pointer-events: none;
+  translate: -4px 0;
   transition:
     opacity var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
+    translate var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    color var(--duration-base) var(--ease-out);
 }
 
-.alert[aria-pressed="true"] .clear {
+.clear[data-visible] {
   opacity: 1;
-  transform: none;
+  pointer-events: auto;
+  translate: 0 0;
+}
+
+.clear:hover {
+  background: rgb(0 0 0 / 0.06);
+  color: var(--gray-600);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--purple-500);
+  outline-offset: 1px;
 }
 
 /* Different reporting period or cohort than the rest of the page. */

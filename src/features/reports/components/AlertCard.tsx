@@ -17,18 +17,29 @@ const ICONS = { error: "info", warning: "alert", success: "alert-success", neutr
 /** Clickable alert: toggles focus on the KPI card it refers to. */
 export function AlertCard({ tone, title, detail, note, hint, active, onSelect }: AlertCardProps) {
   return (
-    <button type="button" className={styles.alert} data-tone={tone} aria-pressed={active} title={hint} onClick={onSelect}>
-      <span className={styles.chip}>
-        <img src={`/assets/icons/${ICONS[tone]}.svg`} alt="" width={20} height={20} />
-      </span>
-      <span className={styles.text}>
-        <span className={styles.title}>{title}</span>
-        <span className={styles.detail}>{detail}</span>
-        {note && <span className={styles.note}>{note}</span>}
-      </span>
-      <span className={styles.clear} aria-hidden>
+    <div className={styles.root}>
+      <button type="button" className={styles.alert} data-tone={tone} aria-pressed={active} title={hint} onClick={onSelect}>
+        <span className={styles.chip}>
+          <img src={`/assets/icons/${ICONS[tone]}.svg`} alt="" width={20} height={20} />
+        </span>
+        <span className={styles.text}>
+          <span className={styles.title}>{title}</span>
+          <span className={styles.detail}>{detail}</span>
+          {note && <span className={styles.note}>{note}</span>}
+        </span>
+      </button>
+      {/* Ghost small button, a sibling (not nested) so the markup stays valid. */}
+      <button
+        type="button"
+        className={styles.clear}
+        data-visible={active || undefined}
+        tabIndex={active ? 0 : -1}
+        aria-hidden={!active}
+        aria-label={`Clear focus on ${title}`}
+        onClick={onSelect}
+      >
         ×
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }

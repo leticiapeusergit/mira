@@ -13,6 +13,7 @@
   outline-offset: -1px;
   transition:
     outline-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
     opacity var(--duration-slow) var(--ease-out),
     filter var(--duration-slow) var(--ease-out);
   animation: soft-in var(--duration-enter) var(--ease-out) backwards;
@@ -25,6 +26,7 @@
 
 .card[aria-pressed="true"] {
   outline-color: var(--ring-selected-color);
+  box-shadow: var(--ring-selected-glow);
 }
 
 .card:focus-visible {

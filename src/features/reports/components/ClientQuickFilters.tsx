@@ -43,7 +43,12 @@ export function ClientQuickFilters({ clients, active, onToggle }: Props) {
         const range = days.length ? (Math.min(...days) === Math.max(...days) ? `${days[0]} days` : `${Math.min(...days)}–${Math.max(...days)} days`) : "";
         const foot = card.foot ?? (!matching.length ? "No clients" : card.key === "long-interviews" ? range : join(matching.map((c) => c.name)));
         return (
-          <li key={card.key} className={styles.item} style={{ ["--stagger" as string]: i }}>
+          <li
+            key={card.key}
+            className={styles.item}
+            style={{ ["--stagger" as string]: i }}
+            data-state={active ? (active === card.key ? "focused" : "dimmed") : undefined}
+          >
             <button
               type="button"
               className={styles.card}

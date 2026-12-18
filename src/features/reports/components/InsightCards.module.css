@@ -28,7 +28,9 @@
   cursor: pointer;
   outline: 1px solid transparent;
   outline-offset: -1px;
-  transition: outline-color var(--duration-base) var(--ease-out);
+  transition:
+    outline-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .card:hover {
@@ -37,6 +39,7 @@
 
 .card[aria-pressed="true"] {
   outline-color: var(--ring-selected-color);
+  box-shadow: var(--ring-selected-glow);
 }
 
 .card:focus-visible {

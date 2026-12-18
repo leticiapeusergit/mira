@@ -47,6 +47,22 @@
   min-width: 0;
 }
 
+/* One insight selected: soften the others instead of hiding them, as in Team Performance. */
+.insightSlot {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    filter var(--duration-slow) var(--ease-out);
+}
+
+.insightSlot[data-state="dimmed"] {
+  opacity: 0.4;
+  filter: saturate(0.6);
+}
+
+.insightSlot[data-state="dimmed"]:hover {
+  opacity: 0.75;
+}
+
 .timeline {
   display: flex;
   flex-direction: column;
@@ -107,4 +123,53 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+/* Timeline while a new filter is applied: grey placeholder rows, one per client about to show. */
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.skeletonRow {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.skeletonName,
+.skeletonBar {
+  display: block;
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--gray-200) 25%, var(--gray-50) 50%, var(--gray-200) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s linear infinite;
+}
+
+.skeletonName {
+  width: 70%;
+}
+
+.skeletonBar {
+  height: 24px;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonName,
+  .skeletonBar {
+    animation: none;
+  }
 }

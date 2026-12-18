@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { HistoryCard } from "@/components/ui/HistoryCard";
 import { HoverCard } from "@/components/ui/HoverCard";
@@ -35,6 +36,8 @@ export const PAGE_SIZES = [3, 5, 10];
 export type Row = { person: Person; summary: Summary; status: PerformanceStatus };
 
 type ScorecardProps = {
+  /** Shows placeholder rows while a new filter is applied. */
+  loading?: boolean;
   group: Group;
   /** Rows after filtering and sorting, for every page. */
   rows: Row[];
@@ -94,6 +97,9 @@ export function Scorecard(props: ScorecardProps) {
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.min(page, pages - 1);
   const visible = rows.slice(current * pageSize, current * pageSize + pageSize);
+  // The skeleton keeps the height of the rows being replaced, so the page does not jump when a filter is applied.
+  const settledRows = useRef(visible.length);
+  if (!props.loading) settledRows.current = visible.length;
   const targeted = targetKeys(group);
   const filtered = props.query || props.status !== "all" || props.kpiBelow !== "any";
 
@@ -121,7 +127,26 @@ export function Scorecard(props: ScorecardProps) {
             </tr>
           </thead>
           <tbody>
-            {visible.length === 0 && (
+            {props.loading &&
+              Array.from({ length: Math.max(settledRows.current, 1) }, (_, i) => (
+                <tr key={`skeleton-${i}`} className={styles.skeletonRow} aria-hidden>
+                  <th scope="row" className={styles.nameCol}>
+                    <span className={styles.skeletonCell} style={{ width: "60%" }} />
+                  </th>
+                  {columns.map((key) => (
+                    <td key={key}>
+                      <span className={styles.skeletonCell} style={{ width: "50%" }} />
+                    </td>
+                  ))}
+                  <td>
+                    <span className={styles.skeletonCell} style={{ width: "50%" }} />
+                  </td>
+                  <td className={styles.historyCol}>
+                    <span className={styles.skeletonCell} style={{ width: "60%" }} />
+                  </td>
+                </tr>
+              ))}
+            {!props.loading && visible.length === 0 && (
               <tr>
                 <td colSpan={columns.length + 3} className={styles.empty}>
                   <strong>No {group} match these filters.</strong>
@@ -133,7 +158,7 @@ export function Scorecard(props: ScorecardProps) {
                 </td>
               </tr>
             )}
-            {visible.map(({ person, summary, status }, rowIndex) => (
+            {!props.loading && visible.map(({ person, summary, status }, rowIndex) => (
               <tr
                 key={`${group}-${person.id}`}
                 className={styles.row}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { HistoryCard } from "@/components/ui/HistoryCard";
 import { HoverCard } from "@/components/ui/HoverCard";
@@ -45,6 +46,8 @@ export type Filters = {
 };
 
 type Props = {
+  /** Shows placeholder rows while a new filter is applied. */
+  loading?: boolean;
   /** Rows after every filter and the sort, for every page. */
   rows: Client[];
   /** Clients matching the global filters: the aggregate row and the total are computed over these. */
@@ -87,6 +90,9 @@ export function ClientScorecard(props: Props) {
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.min(page, pages - 1);
   const visible = rows.slice(current * pageSize, current * pageSize + pageSize);
+  // The skeleton keeps the height of the rows being replaced, so the page does not jump when a filter is applied.
+  const settledRows = useRef(visible.length);
+  if (!props.loading) settledRows.current = visible.length;
   const filtered = !!props.query || !!props.quickLabel || Object.values(filters).some((v) => v === "All" ? false : true);
 
   return (
@@ -111,7 +117,7 @@ export function ClientScorecard(props: Props) {
             </tr>
           </thead>
           <tbody>
-            {visible.length === 0 && (
+            {!props.loading && visible.length === 0 && (
               <tr>
                 <td colSpan={columns.length + 1} className={styles.empty}>
                   <strong>No clients match these filters.</strong>
@@ -123,7 +129,20 @@ export function ClientScorecard(props: Props) {
                 </td>
               </tr>
             )}
-            {visible.map((client, rowIndex) => (
+            {props.loading &&
+              Array.from({ length: Math.max(settledRows.current, 1) }, (_, i) => (
+                <tr key={`skeleton-${i}`} className={local.skeletonRow} aria-hidden>
+                  <th scope="row" className={`${styles.nameCol} ${local.sticky}`}>
+                    <span className={local.skeletonCell} style={{ width: "60%" }} />
+                  </th>
+                  {columns.map((key) => (
+                    <td key={key}>
+                      <span className={local.skeletonCell} style={{ width: "50%" }} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            {!props.loading && visible.map((client, rowIndex) => (
               <tr key={client.id} className={styles.row} style={{ ["--row" as string]: rowIndex }} onClick={() => props.onSelect(client.id)}>
                 <th scope="row" className={`${styles.nameCol} ${local.sticky}`}>
                   <button type="button" className={styles.person} onClick={() => props.onSelect(client.id)}>

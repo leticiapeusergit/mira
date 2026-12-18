@@ -24,6 +24,7 @@ import {
 import { PERIOD_PRESETS } from "../period";
 import { useReportsPeriod } from "../ReportsPeriodContext";
 import { ClientDrawer } from "./ClientDrawer";
+import { useFilterFlash } from "../useFilterFlash";
 import { ClientInsights } from "./ClientInsights";
 import { ClientOverview } from "./ClientOverview";
 import { ClientQuickFilters } from "./ClientQuickFilters";
@@ -117,13 +118,15 @@ export function ClientsTab() {
     // First click: best first. Second: worst first. Third: back to the default order.
     setSort((s) => (s?.key !== key ? { key, dir: "best" } : s.dir === "best" ? { key, dir: "worst" } : null));
 
-  const scrollTo = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: "smooth", block: "start" });
-
   // Selecting an insight narrows the interview timeline to the clients it points at; selecting it again clears it.
+  // The page does not scroll: the timeline shows a skeleton for a second, then the filtered result.
   const onInsight = (insight: ClientInsight) => {
     setInsightKey((k) => (k === insight.key ? null : insight.key));
-    scrollTo(timelineRef.current);
   };
+
+  // Any filter shows a skeleton for a second: the timeline follows the global filters and the insight, the table every filter.
+  const timelineLoading = useFilterFlash(JSON.stringify([owner, clientName, period, insightKey]));
+  const tableLoading = useFilterFlash(JSON.stringify([owner, clientName, period, query, filters, quick]));
 
   const clearAll = () => {
     setQuery("");
@@ -149,7 +152,7 @@ export function ClientsTab() {
 
       <ClientInsights clients={scope} active={insightKey} onToggle={onInsight} />
 
-      <ClientTimeline ref={timelineRef} clients={insightKey ? insightClients(insightKey, scope) : scope} all={scope} onSelect={setSelectedId} />
+      <ClientTimeline ref={timelineRef} clients={insightKey ? insightClients(insightKey, scope) : scope} all={scope} loading={timelineLoading} onSelect={setSelectedId} />
 
       <section className={styles.section} aria-labelledby="client-scorecard" ref={scorecardRef}>
         <h2 id="client-scorecard" className={page.sectionTitle}>
@@ -164,6 +167,7 @@ export function ClientsTab() {
           }}
         />
         <ClientScorecard
+          loading={tableLoading}
           rows={rows}
           scope={scope}
           portfolio={portfolio}

@@ -13,7 +13,23 @@
   animation-delay: calc(var(--stagger, 0) * 60ms);
 }
 
-/* Filter card: hover and selected are a gray border only, no movement. */
+/* One filter applied: soften the others instead of hiding them, as in Team Performance. */
+.item {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    filter var(--duration-slow) var(--ease-out);
+}
+
+.item[data-state="dimmed"] {
+  opacity: 0.4;
+  filter: saturate(0.6);
+}
+
+.item[data-state="dimmed"]:hover {
+  opacity: 0.75;
+}
+
+/* Filter card: gray border on hover, purple when selected; no movement. */
 .card {
   display: flex;
   flex: 1;
@@ -28,15 +44,19 @@
   cursor: pointer;
   outline: 1px solid transparent;
   outline-offset: -1px;
-  transition: outline-color var(--duration-base) var(--ease-out);
+  transition:
+    outline-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
 }
 
 .card:hover {
   outline-color: var(--ring-hover-color);
 }
 
+/* Selected: purple border (these cards are white) plus a soft purple glow. */
 .card[aria-pressed="true"] {
-  outline-color: var(--ring-selected-color);
+  outline-color: var(--purple-500);
+  box-shadow: var(--ring-selected-glow);
 }
 
 .card:focus-visible {

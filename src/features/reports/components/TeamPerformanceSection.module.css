@@ -35,9 +35,10 @@
   opacity: 0.75;
 }
 
-/* Selected: gray border only — no movement, no shadow. */
+/* Selected: purple border and a soft ring, faded in and out with the Card's own transition. */
 .kpiSlot[data-state="focused"] > article {
   outline-color: var(--ring-selected-color);
+  box-shadow: var(--ring-selected-glow);
 }
 
 .rest {
