@@ -46,7 +46,17 @@
 
 /* Monthly history: a slightly darker band running edge to edge along the bottom of the card. */
 .history {
+  /* Fills what is left of the card so the band reaches the bottom whatever its height. */
+  flex: 1;
   margin: 12px -20px -20px;
   padding: 26px 20px 20px;
   background: color-mix(in srgb, var(--purple-100), var(--purple-200) 50%);
+}
+
+/* Fewer months of data than the chart normally shows. */
+.partial {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--gray-500);
 }

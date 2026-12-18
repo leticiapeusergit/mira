@@ -1,0 +1,14 @@
+/* Data completeness badge: quiet grey, no colour semantics. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--gray-500);
+  white-space: nowrap;
+}
+
+.badge svg {
+  flex: none;
+}

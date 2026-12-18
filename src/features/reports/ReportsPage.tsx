@@ -7,6 +7,7 @@ import { ProcessEfficiencyPanel } from "./components/ProcessEfficiencyPanel";
 import { RealTimeStats } from "./components/RealTimeStats";
 import { TeamFilters } from "./components/TeamFilters";
 import { ReportsPeriodProvider } from "./ReportsPeriodContext";
+import { TeamFiltersProvider } from "./TeamFiltersContext";
 import styles from "./ReportsPage.module.css";
 
 export function ReportsPage() {
@@ -15,6 +16,7 @@ export function ReportsPage() {
       <ReportsTabs
         panels={{
           "team-performance": (
+            <TeamFiltersProvider>
             <div className={styles.page}>
               <section className={styles.section} aria-labelledby="real-time-data">
                 <div className={styles.sectionHeader}>
@@ -44,6 +46,7 @@ export function ReportsPage() {
                 </div>
               </section>
             </div>
+            </TeamFiltersProvider>
           ),
           "recruiters-sourcers": <RecruitersSourcers />,
           clients: <ClientsTab />,

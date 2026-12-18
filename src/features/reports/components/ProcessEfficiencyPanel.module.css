@@ -22,7 +22,7 @@
  */
 .charts {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 16px;
 }
 

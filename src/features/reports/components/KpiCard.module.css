@@ -65,6 +65,19 @@
   color: var(--teal-700);
 }
 
+/* Low volume: no verdict against the target, so no success/error colour. */
+.badge[data-tone="muted"] {
+  background: var(--gray-100);
+  color: var(--gray-600);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .badge[data-tone="neutral"] {
   background: var(--purple-50);
   color: var(--purple-700);

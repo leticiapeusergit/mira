@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ALERTS, KPIS, type KpiKey } from "../data";
+import { ALERTS, KPIS, KPI_SAMPLES, MIN_SAMPLE, type KpiKey } from "../data";
 import { periodSeries } from "../history";
 import { useReportsPeriod } from "../ReportsPeriodContext";
 import { AlertCard } from "./AlertCard";
@@ -61,7 +61,7 @@ export function TeamPerformanceSection() {
             className={styles.kpiSlot}
             data-state={focused ? (focused === kpi.id ? "focused" : "dimmed") : undefined}
           >
-            <KpiCard {...kpi} series={periodSeries(windows, kpi.history)} />
+            <KpiCard {...kpi} lowVolume={KPI_SAMPLES[kpi.id] < MIN_SAMPLE} series={periodSeries(windows, kpi.history)} />
           </div>
         ))}
       </div>

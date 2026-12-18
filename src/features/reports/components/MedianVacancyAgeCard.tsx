@@ -7,7 +7,7 @@ import { Trend } from "@/components/ui/Trend";
 import { MEDIAN_VACANCY_AGE } from "../data";
 import { periodSeries, trendFromSeries } from "../history";
 import { useReportsPeriod } from "../ReportsPeriodContext";
-import { PeriodNote } from "./PeriodNote";
+import { IGNORES, ScopedPeriodNote } from "./VisualNotes";
 import styles from "./MedianVacancyAgeCard.module.css";
 
 export function MedianVacancyAgeCard() {
@@ -20,7 +20,7 @@ export function MedianVacancyAgeCard() {
     <Card as="article" className={styles.card}>
       <h3 className={styles.title}>
         Median Vacancy Age
-        <PeriodNote block />
+        <ScopedPeriodNote ignores={IGNORES.vacancies} block />
       </h3>
       <HoverCard
         className={styles.hover}
@@ -39,8 +39,8 @@ export function MedianVacancyAgeCard() {
           <span className={styles.unit}>Days</span>
         </span>
       </HoverCard>
-      {/* Selected period vs the equally long period before it; fewer days open is good news. */}
-      <Trend direction={delta <= 0 ? "up" : "down"}>
+      {/* Selected period vs the equally long period before it; the arrow follows the number (down when the age falls); teal when fewer days open, red when more. */}
+      <Trend direction={delta < 0 ? "down" : "up"} sentiment={delta <= 0 ? "good" : "bad"}>
         {delta > 0 ? "+" : ""}
         {delta} days vs previous period
       </Trend>

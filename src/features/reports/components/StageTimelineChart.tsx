@@ -3,20 +3,27 @@
 import { useId, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { HoverCard } from "@/components/ui/HoverCard";
-import { TIMELINE_MAX_DAYS, type StageTimeline, type TimelineStage } from "../data";
+import { Switch } from "@/components/ui/Switch";
+import { MIN_APPLICATIONS, TIMELINE_MAX_DAYS, type StageTimeline, type TimelineStage } from "../data";
 import { monthSlices, windowRange } from "../period";
 import { useReportsPeriod } from "../ReportsPeriodContext";
-import { PeriodNote } from "./PeriodNote";
+import { ExcludedBadge, ScopedPeriodNote, type FilterName } from "./VisualNotes";
 import styles from "./StageTimelineChart.module.css";
 
 const AXIS_TICKS = [0, 5, 10, 15, 20, 25, 30];
 
 /** Mock days per stage for one month of the selected period, varying around the period's `current` values. */
 function monthDays(current: number[], seed: number, monthIndex: number): number[] {
-  const days = current.map((d, k) => Math.max(0.5, d * (1 + 0.3 * Math.sin(seed * 1.3 + monthIndex * 2.1 + k * 0.7))));
+  const days = current.map((d, k) => (d === 0 ? 0 : Math.max(0.5, d * (1 + 0.3 * Math.sin(seed * 1.3 + monthIndex * 2.1 + k * 0.7)))));
   const total = days.reduce((a, b) => a + b, 0);
   const fit = total > TIMELINE_MAX_DAYS - 0.5 ? (TIMELINE_MAX_DAYS - 0.5) / total : 1;
   return days.map((d) => Math.round(d * fit * 10) / 10);
+}
+
+/** Mock applications behind one month of the period: the period's total spread unevenly over its months. */
+function monthApplications(total: number, months: number, seed: number, monthIndex: number): number {
+  const base = total / Math.max(months, 1);
+  return Math.max(1, Math.round(base * (1 + 0.8 * Math.sin(seed * 1.7 + monthIndex * 2.3))));
 }
 
 const sumDays = (days: number[]) => days.reduce((a, b) => a + b, 0);
@@ -30,8 +37,11 @@ const fmt = (d: number) => (Number.isInteger(d) ? `${d}` : d.toFixed(1));
  * One stacked bar: business days per stage in the selected period.
  * The chevron expands the same breakdown month by month within that period.
  */
-export function StageTimelineChart({ title, stages, current, seed }: StageTimeline) {
+export function StageTimelineChart({ title, stages, current: baseline, alt, applications, seed, ignores, excluded }: StageTimeline & { ignores?: FilterName; excluded?: number }) {
   const [open, setOpen] = useState(false);
+  /** Off by default: the alternative set (discarded or rejected candidates) is left out of the calculation. */
+  const [withAlt, setWithAlt] = useState(false);
+  const current = withAlt && alt ? alt.current : baseline;
   /** Stage highlighted from the legend or a hovered segment; the rest dim. */
   const [activeStage, setActiveStage] = useState<string | null>(null);
   const historyId = useId();
@@ -39,10 +49,17 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
   const selected = windows[windows.length - 1];
   const selectedRange = selected ? windowRange(selected) : "Selected period";
   // Month-by-month breakdown of the selected period, oldest first.
-  const months = selected ? monthSlices(selected).map((m, i) => ({ ...m, days: monthDays(current, seed, i) })) : [];
+  const slices = selected ? monthSlices(selected) : [];
+  const months = slices.map((m, i) => ({
+    ...m,
+    days: monthDays(current, seed, i),
+    apps: applications === undefined ? undefined : monthApplications(applications, slices.length, seed, i),
+  }));
 
-  const bar = (days: number[], periodLabel: string, size: "lg" | "sm") => (
-    <div className={styles.barRow}>
+  const bar = (days: number[], periodLabel: string, size: "lg" | "sm", apps?: number) => {
+    const low = apps !== undefined && apps < MIN_APPLICATIONS;
+    return (
+    <div className={styles.barRow} data-low={low || undefined}>
       <div className={styles.track} data-size={size}>
         {days.map((d, i) => {
           const stage = stages[i];
@@ -68,10 +85,16 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
         style={{ ["--share" as string]: Math.min(sumDays(days) / TIMELINE_MAX_DAYS, 1) }}
         title={`${periodLabel}: ${totalDays(days)} business days in total`}
       >
+        {low && (
+          <span className={styles.lowVolume} title={`Fewer than ${MIN_APPLICATIONS} applications (${apps})`}>
+            Low volume ·{" "}
+          </span>
+        )}
         {totalDays(days)}
       </span>
     </div>
-  );
+    );
+  };
 
   const axis = (top = false) => (
     <div className={styles.axis} data-top={top || undefined} aria-hidden>
@@ -96,7 +119,7 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
       <div className={styles.header}>
         <h3 className={styles.title}>
           {title}
-          <PeriodNote />
+          <ScopedPeriodNote ignores={ignores} />
         </h3>
         <button
           type="button"
@@ -111,6 +134,17 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
         </button>
       </div>
 
+      {(alt || excluded) && (
+        <div className={styles.options}>
+          <ExcludedBadge count={excluded} />
+          {alt && (
+            <span className={styles.switchSlot}>
+              <Switch label={alt.label} checked={withAlt} onChange={setWithAlt} />
+            </span>
+          )}
+        </div>
+      )}
+
       <div className={styles.chart} data-open={open || undefined}>
         {/* Faint vertical guides at every 5 BD, shown with the monthly breakdown. */}
         <div className={styles.grid} aria-hidden>
@@ -119,17 +153,17 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
           ))}
         </div>
         {/* Collapsed: the whole period in one bar. Expanded: only the month-by-month breakdown. */}
-        {!open && bar(current, selectedRange, "lg")}
+        {!open && bar(current, selectedRange, "lg", applications)}
 
         {axis(true)}
 
         {/* The selected period month by month. Height animates via grid rows. */}
         <div id={historyId} className={styles.history} data-open={open || undefined}>
           <ul className={styles.rows}>
-            {months.map(({ start, end, label, days }, i) => (
+            {months.map(({ start, end, label, days, apps }, i) => (
               <li key={i} className={styles.row} style={{ ["--row" as string]: i }}>
                 <span className={styles.rowLabel}>{label}</span>
-                {bar(days, `${windowRange({ start, end, days: 0 })}`, "sm")}
+                {bar(days, `${windowRange({ start, end, days: 0 })}`, "sm", apps)}
               </li>
             ))}
             {/* Same scale under the monthly bars so they can be read without looking back up. */}
@@ -138,16 +172,24 @@ export function StageTimelineChart({ title, stages, current, seed }: StageTimeli
         </div>
       </div>
 
+      {/* End points (Completed, Hired) have no time, so they have no segment to explain. */}
       <ul className={styles.legend} onMouseLeave={() => setActiveStage(null)}>
-        {stages.map((stage) => (
+        {stages.filter((stage) => !stage.endpoint).map((stage) => (
           <li
             key={stage.key}
             className={styles.legendItem}
             data-dim={(activeStage && activeStage !== stage.key) || undefined}
             onMouseEnter={() => setActiveStage(stage.key)}
           >
-            <span className={styles.swatch} style={{ background: stage.color }} aria-hidden />
-            <span className={styles.legendLabel}>{stage.label}</span>
+            <span
+              className={styles.swatch}
+              style={{ background: stage.endpoint ? "transparent" : stage.color, borderColor: stage.color }}
+              data-endpoint={stage.endpoint || undefined}
+              aria-hidden
+            />
+            <span className={styles.legendLabel} title={stage.endpoint ? "End point: no time is measured." : undefined}>
+              {stage.label.replace("\n", " ")}
+            </span>
           </li>
         ))}
       </ul>

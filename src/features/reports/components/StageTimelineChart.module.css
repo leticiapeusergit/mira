@@ -9,7 +9,8 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 20px 20px 0;
+  /* The toggle makes this header 2px taller than the title, so 10px here reads as 12px under the title. */
+  padding: 20px 20px 10px;
 }
 
 .title {
@@ -27,15 +28,12 @@
   height: 32px;
   margin: -8px 0 -8px;
   padding: 0 8px;
-  border: 1px solid var(--gray-200);
+  border: 0;
   border-radius: var(--round-hard);
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .toggle:hover {
-  border-color: var(--gray-300);
   background: var(--purple-50);
 }
 
@@ -56,7 +54,7 @@
   justify-content: center;
   gap: 6px;
   min-width: 0;
-  padding: 20px;
+  padding: 16px 20px;
 }
 
 /* The track spans the whole 0–30 scale; each bar's total sits above where its segments end. */
@@ -225,10 +223,12 @@
 
 
 
+/* Colour first and its one-line label to its right; each item is as wide as its label, 20px apart across and 8px between rows. */
 .legend {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 20px;
   margin: auto 0 0;
   padding: 20px;
   border-radius: var(--round-soft);
@@ -239,8 +239,8 @@
 .legendItem {
   display: flex;
   flex: 0 1 auto;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   cursor: default;
   transition: opacity var(--duration-base) var(--ease-out);
@@ -251,11 +251,10 @@
 }
 
 .legendLabel {
-  min-height: 2.2em;
   font-size: 10px;
   line-height: 1.1;
   color: var(--gray-600);
-  white-space: pre-line;
+  white-space: nowrap;
 }
 
 .swatch {
@@ -374,4 +373,34 @@
 .days[data-visible] {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Chart options (e.g. Include discarded), right-aligned under the title. */
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Options row: badge on the left, switch on the right. */
+  min-height: 49px;
+  padding: 12px 20px;
+}
+
+.switchSlot {
+  margin-left: auto;
+}
+
+/* An end point has no duration, so its swatch is an outline instead of a filled bar. */
+.swatch[data-endpoint] {
+  box-sizing: border-box;
+  border: 1.5px solid;
+}
+
+/* Bars built from very few applications: quieter, and the total says why. */
+.barRow[data-low] .track {
+  opacity: 0.55;
+}
+
+.lowVolume {
+  font-weight: 500;
+  color: var(--error-600);
 }

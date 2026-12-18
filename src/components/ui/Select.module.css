@@ -24,6 +24,11 @@
 .text {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  /* Manrope's capitals sit about 1px above the centre of the line box; drop the text onto the field's centre line. */
+  translate: 0 1px;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
@@ -42,4 +47,13 @@
   width: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+/* The chevron never shrinks and sits on the field's centre line. */
+.field > img {
+  display: block;
+  flex: none;
+  margin-right: -4px;
+  /* The arrow is drawn 1px below the centre of its 22px box; lift it onto the text's centre line. */
+  translate: 0 -1px;
 }

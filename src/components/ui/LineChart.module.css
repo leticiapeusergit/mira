@@ -18,6 +18,20 @@
   background: transparent;
 }
 
+/* On a tinted surface (Real Time cards) the numbers need more contrast than on white. */
+.chart[data-bare] .pointValue {
+  color: var(--gray-700);
+}
+
+.chart[data-bare] .pointValue[data-current] {
+  color: var(--purple-600);
+}
+
+.chart[data-bare] .yAxis,
+.chart[data-bare] .xAxis {
+  color: var(--gray-600);
+}
+
 .chart[data-size="sm"] {
   --tick-size: 9px;
   --plot-height: 56px;

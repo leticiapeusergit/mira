@@ -16,7 +16,10 @@ export function RealTimeStats() {
   return (
     <ul className={styles.stats}>
       {REAL_TIME_STATS.map((stat, i) => {
-        const series = monthlyHistory(stat.history);
+        const full = monthlyHistory(stat.history);
+        // Months before the data exists aren't drawn; the card says where the history starts.
+        const series = stat.monthsOfHistory ? full.slice(-stat.monthsOfHistory) : full;
+        const startsOn = stat.monthsOfHistory && stat.monthsOfHistory < full.length ? series[0].detail : null;
         return (
           <li key={stat.label} className={styles.stat} style={{ ["--stagger" as string]: i }}>
             <div className={styles.top}>
@@ -32,6 +35,7 @@ export function RealTimeStats() {
                 bare
                 ariaLabel={`${stat.label}, last ${series.length} months`}
               />
+              {startsOn && <p className={styles.partial}>History starts on {startsOn}.</p>}
             </div>
           </li>
         );

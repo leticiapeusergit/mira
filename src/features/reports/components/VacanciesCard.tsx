@@ -10,7 +10,7 @@ import { VACANCIES } from "../data";
 import { countAxis, trendFromSeries, type HistorySpec } from "../history";
 import { monthSlices, windowRange } from "../period";
 import { useReportsPeriod } from "../ReportsPeriodContext";
-import { PeriodNote } from "./PeriodNote";
+import { IGNORES, ScopedPeriodNote } from "./VisualNotes";
 import styles from "./VacanciesCard.module.css";
 
 const TICKS = [100, 75, 50, 25, 0];
@@ -83,7 +83,7 @@ export function VacanciesCard() {
       <div className={styles.header}>
         <h3 className={styles.title}>
           Open Vacancies Vs Filled
-          <PeriodNote />
+          <ScopedPeriodNote ignores={IGNORES.vacancies} />
         </h3>
         <Legend
           items={legend.map((s) => ({ key: s.key, label: s.label, color: s.color }))}

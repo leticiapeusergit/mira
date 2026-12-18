@@ -9,16 +9,28 @@ import type { HistorySpec } from "./history";
 /* ---------- Real time data ---------- */
 
 /** Live counters; `history` feeds the small monthly chart under each one. */
-export const REAL_TIME_STATS: { label: string; value: number; history: HistorySpec }[] = [
+export const REAL_TIME_STATS: {
+  label: string;
+  value: number;
+  history: HistorySpec;
+  /** Months of history that exist; fewer than the chart length means the data starts part-way (mock until the API reports it). */
+  monthsOfHistory?: number;
+}[] = [
   { label: "Open Vacancies", value: 67, history: { current: 67, previous: 64, seed: 71, min: 50, max: 80 } },
   { label: "Open Positions", value: 67, history: { current: 67, previous: 70, seed: 72, min: 55, max: 85 } },
   { label: "Active Clients", value: 1432, history: { current: 1432, previous: 1398, seed: 73, min: 1250, max: 1500 } },
-  { label: "Open Job Applications", value: 234, history: { current: 234, previous: 251, seed: 74, min: 180, max: 300 } },
+  { label: "Open Job Applications", value: 234, history: { current: 234, previous: 251, seed: 74, min: 180, max: 300 }, monthsOfHistory: 4 },
 ];
 
 /* ---------- Process efficiency ---------- */
 
-export type TimelineStage = { key: string; label: string; color: string };
+export type TimelineStage = {
+  key: string;
+  label: string;
+  color: string;
+  /** An end point of the process (e.g. Completed): it has no duration, so it never draws a segment or adds to the total. */
+  endpoint?: boolean;
+};
 
 /**
  * Business days per stage for the selected period (left) and,
@@ -31,15 +43,29 @@ export type StageTimeline = {
   current: number[];
   /** Keeps each mock history distinct. */
   seed: number;
+  /** Alternative days per stage behind an on/off switch, e.g. discarded or rejected candidates included (mock until the API returns it). Off by default. */
+  alt?: { label: string; current: number[] };
+  /** Applications behind the whole period (mock). Bars under MIN_APPLICATIONS are labelled Low volume. */
+  applications?: number;
 };
 
 /** Duration of individual tasks inside a process, in business days. */
-export type TaskBar = { key: string; label: string; color: string; history: HistorySpec };
+export type TaskBar = {
+  key: string;
+  label: string;
+  color: string;
+  history: HistorySpec;
+  /** Average age in business days of the tasks still pending (mock until the API returns it). */
+  pending?: number;
+};
 export type TaskDurationChart = { title: string; tasks: TaskBar[] };
 
 export type ProcessRow = { timeline: StageTimeline; tasks: TaskDurationChart };
 
 export const TIMELINE_MAX_DAYS = 30;
+
+/** Bars built from fewer applications than this show a Low volume label. */
+export const MIN_APPLICATIONS = 5;
 export const TASK_AXIS = [30, 25, 20, 15, 10, 5, 0];
 
 /** Labels use "\n" where the Figma legend wraps. */
@@ -53,18 +79,19 @@ export const PROCESS_EFFICIENCY: ProcessRow[] = [
         { key: "hr-assessment", label: "HR\nAssessment", color: "var(--bluegray-200)" },
         { key: "general-tests", label: "General\nTests", color: "var(--bluegray-300)" },
         { key: "technical-evaluation", label: "Technical\nEvaluation", color: "var(--bluegray-500)" },
-        { key: "profile-publishing", label: "Profile\nPublishing", color: "var(--brand-950)" },
-        { key: "completed", label: "Completed", color: "var(--gray-300)" },
+        { key: "profile-polishing", label: "Profile\nPolishing", color: "var(--brand-950)" },
+        { key: "completed", label: "Completed", color: "var(--gray-300)", endpoint: true },
       ],
-      current: [4.9, 6.8, 5.6, 2.8, 2.4, 6],
+      current: [4.9, 6.8, 5.6, 2.8, 2.4, 0],
+      alt: { label: "Discarded", current: [5.8, 7.9, 6.4, 3.2, 2.9, 0] },
     },
     tasks: {
       title: "Internal Task Duration",
       tasks: [
-        { key: "hr-interview", label: "HR Interview", color: "var(--brand-100)", history: { current: 9, previous: 10, seed: 41, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "coding-challenge", label: "Coding Challenge", color: "var(--brand-200)", history: { current: 17, previous: 15, seed: 42, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "technical-interview", label: "Technical Interview", color: "var(--brand-400)", history: { current: 30, previous: 26, seed: 43, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "profile-review", label: "Profile Review", color: "var(--brand-500)", history: { current: 20, previous: 21, seed: 44, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "hr-interview", label: "HR Interview", color: "var(--brand-100)", pending: 4, history: { current: 9, previous: 10, seed: 41, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "coding-challenge", label: "Coding Challenge", color: "var(--brand-200)", pending: 8, history: { current: 17, previous: 15, seed: 42, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "technical-interview", label: "Technical Interview", color: "var(--brand-400)", pending: 12, history: { current: 30, previous: 26, seed: 43, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "profile-approval", label: "Profile Approval", color: "var(--brand-500)", pending: 6, history: { current: 20, previous: 21, seed: 44, lowerIsBetter: true, min: 1, max: 30 } },
       ],
     },
   },
@@ -80,19 +107,22 @@ export const PROCESS_EFFICIENCY: ProcessRow[] = [
         { key: "pre-hiring", label: "Pre-Hiring", color: "var(--purple-600)" },
         { key: "offer", label: "Offer", color: "var(--purple-800)" },
         { key: "onboarding", label: "Onboarding", color: "var(--purple-950)" },
-        { key: "hired", label: "Hired", color: "var(--gray-300)" },
+        { key: "on-hold", label: "On\nHold", color: "var(--gray-400)" },
+        { key: "hired", label: "Hired", color: "var(--gray-300)", endpoint: true },
       ],
-      current: [5.1, 4.4, 6.3, 5.1, 2.3, 1.8, 0.9, 1.8],
+      current: [5.1, 4.4, 6.3, 5.1, 2.3, 1.8, 0.9, 2.1, 0],
+      alt: { label: "Rejected", current: [5.4, 4.8, 6.6, 5.3, 2.5, 1.9, 1.0, 2.2, 0] },
+      applications: 38,
     },
     tasks: {
-      title: "Job Application Tasks Duration",
+      title: "Job Application Task Duration",
       tasks: [
-        { key: "client-interview", label: "Client\nInterview", color: "rgba(193, 245, 234, 0.83)", history: { current: 9, previous: 11, seed: 51, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "client-evaluation", label: "Client\nEvaluation", color: "var(--teal-200)", history: { current: 17, previous: 16, seed: 52, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "pre-hiring-session", label: "Pre Hiring\nSession", color: "var(--teal-400)", history: { current: 26, previous: 24, seed: 53, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "verbal-offer", label: "Verbal\nOffer", color: "var(--teal-600)", history: { current: 24, previous: 25, seed: 54, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "offer-letter", label: "Offer\nLetter", color: "var(--teal-800)", history: { current: 20, previous: 22, seed: 55, lowerIsBetter: true, min: 1, max: 30 } },
-        { key: "onboarding-request", label: "Onboarding\nRequest", color: "var(--teal-900)", history: { current: 20, previous: 19, seed: 56, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "client-interview", label: "Client\nInterview", color: "rgba(193, 245, 234, 0.83)", pending: 3, history: { current: 9, previous: 11, seed: 51, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "client-evaluation", label: "Client\nEvaluation", color: "var(--teal-200)", pending: 9, history: { current: 17, previous: 16, seed: 52, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "pre-hiring-session", label: "Pre Hiring\nSession", color: "var(--teal-400)", pending: 14, history: { current: 26, previous: 24, seed: 53, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "verbal-offer", label: "Verbal\nOffer", color: "var(--teal-600)", pending: 11, history: { current: 24, previous: 25, seed: 54, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "offer-letter", label: "Offer\nLetter", color: "var(--teal-800)", pending: 7, history: { current: 20, previous: 22, seed: 55, lowerIsBetter: true, min: 1, max: 30 } },
+        { key: "onboarding-request", label: "Onboarding\nRequest", color: "var(--teal-900)", pending: 5, history: { current: 20, previous: 19, seed: 56, lowerIsBetter: true, min: 1, max: 30 } },
       ],
     },
   },
@@ -131,18 +161,29 @@ export type Kpi = {
   axis: "percent" | "days";
 };
 
+/** Rates built from fewer events than this show a Low volume state with no target colour. */
+export const MIN_SAMPLE = 5;
+
+/** Events behind each KPI in the selected period (mock until the API returns them). */
+export const KPI_SAMPLES: Record<KpiKey, number> = {
+  "technical-pass-rate": 120,
+  "time-to-first-presentation": 98,
+  "presentation-accuracy": 98,
+  "presented-hired": 98,
+};
+
 export const KPIS: Kpi[] = [
   {
     id: "technical-pass-rate",
     title: "Technical\nPass Rate",
-    target: "Target: 95%",
+    target: "Target: 75%",
     unit: "%",
     unitPlacement: "inline",
     tone: "error",
     // Matches the alert: "Down 2 pp".
     trend: { direction: "down", text: "-2 pts vs previous period" },
     history: { current: 68, previous: 70, seed: 4, min: 0, max: 100 },
-    targetValue: 95,
+    targetValue: 75,
     axis: "percent",
   },
   {
@@ -172,13 +213,13 @@ export const KPIS: Kpi[] = [
   {
     id: "presented-hired",
     title: "Presented\n→ Hired",
-    target: "Target: 85%",
+    target: "Target: 35%",
     unit: "%",
     unitPlacement: "inline",
     tone: "error",
     trend: { direction: "up", text: "+2% than prev period" },
     history: { current: 22, previous: 20, seed: 1, min: 0, max: 100 },
-    targetValue: 85,
+    targetValue: 35,
     axis: "percent",
   },
 ];

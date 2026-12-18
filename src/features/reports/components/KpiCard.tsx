@@ -1,6 +1,7 @@
 import type { ChartPoint } from "@/components/ui/LineChart";
 import { Card } from "@/components/ui/Card";
 import { LineChart } from "@/components/ui/LineChart";
+import { Tag } from "@/components/ui/Tag";
 import { Trend } from "@/components/ui/Trend";
 import type { Kpi } from "../data";
 import { DAYS_AXIS, PERCENT_AXIS } from "../history";
@@ -10,6 +11,8 @@ type KpiCardProps = Omit<Kpi, "id" | "tone" | "axis" | "targetValue"> & {
   targetValue?: number;
   /** "neutral" (purple) is for metrics without a target to meet. */
   tone: Kpi["tone"] | "neutral";
+  /** Too few events to judge against the target: grey badge and neutral target line instead of success/error. */
+  lowVolume?: boolean;
   axis: Kpi["axis"] | "custom";
   /** Y-axis for `axis: "custom"` (counts, days beyond 20…). */
   customAxis?: { ticks: number[]; unit: string };
@@ -17,7 +20,8 @@ type KpiCardProps = Omit<Kpi, "id" | "tone" | "axis" | "targetValue"> & {
   series: ChartPoint[];
 };
 
-export function KpiCard({ title, target, unit, unitPlacement, tone, trend, history, targetValue, axis, customAxis, series }: KpiCardProps) {
+export function KpiCard({ title, target, unit, unitPlacement, tone: judged, lowVolume = false, trend, history, targetValue, axis, customAxis, series }: KpiCardProps) {
+  const tone = lowVolume ? "muted" : judged;
   const chartAxis = axis === "custom" && customAxis ? customAxis : axis === "percent" ? PERCENT_AXIS : DAYS_AXIS;
   return (
     <Card as="article" padded={false} className={styles.card}>
@@ -32,7 +36,12 @@ export function KpiCard({ title, target, unit, unitPlacement, tone, trend, histo
             <span className={styles.unit}>{unit}</span>
           </div>
         </div>
-        {target && <Trend direction={trend.direction}>{trend.text}</Trend>}
+        {(target || lowVolume) && (
+          <div className={styles.meta}>
+            {target && <Trend direction={trend.direction}>{trend.text}</Trend>}
+            {lowVolume && <Tag>Low volume</Tag>}
+          </div>
+        )}
       </div>
       <LineChart
         data={series}
